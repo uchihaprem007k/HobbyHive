@@ -6,6 +6,12 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001
 
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
+// Development mode check
+export const IS_DEV = process.env.NODE_ENV === 'development'
+
+// Dev bypass authentication (only enabled in development)
+export const ENABLE_DEV_BYPASS = IS_DEV
+
 // Skill categories
 export const SKILL_CATEGORIES = [
   'Music',

@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  TouchableOpacity,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '../../components/ui/Button'
@@ -20,6 +21,7 @@ import { Header } from '../../components/common/Header'
 import { theme } from '../../theme'
 import { useAuthStore } from '../../state/auth'
 import { authApi } from '../../services/api/auth'
+import { ENABLE_DEV_BYPASS } from '../../constants'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { AuthStackParamList } from '../../app/navigation'
 
@@ -31,7 +33,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   
-  const { setAuth } = useAuthStore()
+  const { setAuth, bypassDevLogin } = useAuthStore()
 
   const validate = (): boolean => {
     const newErrors: { email?: string; password?: string } = {}
@@ -67,6 +69,15 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       )
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDevBypass = async () => {
+    try {
+      await bypassDevLogin()
+      // Navigation will be handled by navigation guard
+    } catch (error) {
+      Alert.alert('Dev Bypass Failed', 'Unable to bypass authentication')
     }
   }
 
@@ -111,6 +122,23 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               fullWidth
               style={styles.button}
             />
+
+            {ENABLE_DEV_BYPASS && (
+              <>
+                <View style={styles.devSeparator}>
+                  <View style={styles.separatorLine} />
+                  <Text style={styles.devLabel}>Dev Mode</Text>
+                  <View style={styles.separatorLine} />
+                </View>
+                <TouchableOpacity
+                  style={[styles.button, styles.devButton]}
+                  onPress={handleDevBypass}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.devButtonText}>🚀 Bypass Login (Dev Only)</Text>
+                </TouchableOpacity>
+              </>
+            )}
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>Don't have an account? </Text>
@@ -170,6 +198,38 @@ const styles = StyleSheet.create({
   link: {
     fontSize: theme.typography.fontSize.sm,
     color: theme.colors.primary,
+    fontWeight: theme.typography.fontWeight.semibold,
+  },
+  devSeparator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: theme.spacing.md,
+  },
+  separatorLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: theme.colors.border || '#e0e0e0',
+  },
+  devLabel: {
+    marginHorizontal: theme.spacing.md,
+    fontSize: theme.typography.fontSize.xs,
+    color: '#ff9800',
+    fontWeight: theme.typography.fontWeight.semibold,
+    textTransform: 'uppercase',
+  },
+  devButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#ff9800',
+    borderRadius: theme.borderRadius.md,
+    paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  devButtonText: {
+    color: '#ff9800',
+    fontSize: theme.typography.fontSize.md,
     fontWeight: theme.typography.fontWeight.semibold,
   },
 })

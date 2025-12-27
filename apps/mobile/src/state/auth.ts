@@ -5,7 +5,7 @@
 
 import { create } from 'zustand'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { STORAGE_KEYS } from '../constants'
+import { STORAGE_KEYS, ENABLE_DEV_BYPASS } from '../constants'
 import type { User } from '../models'
 
 interface AuthState {
@@ -17,6 +17,7 @@ interface AuthState {
   clearAuth: () => Promise<void>
   checkAuth: () => Promise<void>
   setLoading: (loading: boolean) => void
+  bypassDevLogin: () => Promise<void>
 }
 
 /**
@@ -80,6 +81,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
    */
   setLoading: (loading: boolean) => {
     set({ isLoading: loading })
+  },
+
+  /**
+   * Dev bypass: Creates a mock authenticated user for development
+   * Only works when ENABLE_DEV_BYPASS is true (development mode only)
+   */
+  bypassDevLogin: async () => {
+    if (!ENABLE_DEV_BYPASS) {
+      console.warn('Dev bypass is only available in development mode')
+      return
+    }
+
+    const devUser: User = {
+      id: 'dev-user-1',
+      email: 'dev@hobbyhive.local',
+      name: 'Dev User',
+      avatar: undefined,
+      city: 'San Francisco',
+      bio: 'Development user - bypassed authentication',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    const devToken = 'dev-bypass-token-' + Date.now()
+
+    await get().setAuth(devUser, devToken)
   },
 }))
 

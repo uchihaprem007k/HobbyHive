@@ -1,11 +1,17 @@
+"use client"
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useAuthStore } from "@/store/auth"
+import { ENABLE_DEV_BYPASS } from "@/constants"
 
 /**
  * Login Page
  */
 export default function LoginPage() {
+  const { bypassDevLogin } = useAuthStore()
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
       <Card className="w-full max-w-md">
@@ -52,6 +58,27 @@ export default function LoginPage() {
           <Button variant="outline" className="w-full">
             Sign in with Google
           </Button>
+          
+          {ENABLE_DEV_BYPASS && (
+            <>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground text-orange-500">Dev Mode</span>
+                </div>
+              </div>
+              <Button 
+                variant="outline" 
+                className="w-full border-orange-500 text-orange-600 hover:bg-orange-50"
+                onClick={bypassDevLogin}
+              >
+                🚀 Bypass Login (Dev Only)
+              </Button>
+            </>
+          )}
+
           <div className="text-center text-sm">
             Don't have an account?{" "}
             <Link href="/auth/register" className="text-primary hover:underline">

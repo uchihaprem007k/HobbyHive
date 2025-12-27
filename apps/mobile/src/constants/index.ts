@@ -3,10 +3,16 @@
  * Centralized constants for the HobbyHive mobile app
  */
 
+// Development mode check
+export const IS_DEV = __DEV__
+
 // API Configuration
 export const API_URL = __DEV__
   ? 'http://localhost:3001/api' // Development
   : 'https://api.hobbyhive.com/api' // Production
+
+// Dev bypass authentication (only enabled in development)
+export const ENABLE_DEV_BYPASS = __DEV__
 
 // Storage Keys
 export const STORAGE_KEYS = {
